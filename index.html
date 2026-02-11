@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grocery List</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background: #b7e4b7;
+}
+
+header {
+    text-align: center;
+    padding: 15px;
+    background: #2f7d32;
+    color: white;
+    font-size: 22px;
+}
+
+.container {
+    padding: 10px;
+}
+
+.columns {
+    column-count: 2;
+}
+
+button {
+    margin: 10px 0;
+    padding: 8px 12px;
+    font-size: 16px;
+}
+
+.item {
+    break-inside: avoid;
+}
+</style>
+</head>
+
+<body>
+
+<header id="title">MSTR GROCERY LIST</header>
+
+<div class="container">
+
+<button onclick="switchList()">Switch List</button>
+<button onclick="makeGroceryList()">Make Grocery List</button>
+<button onclick="printList()">Print Grocery List</button>
+
+<div id="list" class="columns"></div>
+
+<input type="text" id="newItem" placeholder="Add new item">
+<button onclick="addItem()">Add Item</button>
+
+</div>
+
+<script>
+
+let masterList = JSON.parse(localStorage.getItem("masterList")) || [
+"Milk","Eggs","Bread","Butter","Cheese","Apples","Bananas",
+"Chicken","Beef","Rice","Pasta","Coffee","Tea","Sugar"
+];
+
+let groceryList = JSON.parse(localStorage.getItem("groceryList")) || [];
+
+let showingMaster = true;
+
+function render() {
+    let listDiv = document.getElementById("list");
+    listDiv.innerHTML = "";
+    let current = showingMaster ? masterList : groceryList;
+
+    current.forEach((item, index) => {
+        let div = document.createElement("div");
+        div.className = "item";
+        div.innerHTML =
+            `<input type="checkbox" id="chk${index}">
+             <label for="chk${index}">${item}</label>`;
+        listDiv.appendChild(div);
+    });
+
+    document.getElementById("title").innerText =
+        showingMaster ? "MSTR GROCERY LIST" : "GROCERY LIST";
+
+    localStorage.setItem("masterList", JSON.stringify(masterList));
+    localStorage.setItem("groceryList", JSON.stringify(groceryList));
+}
+
+function switchList() {
+    showingMaster = !showingMaster;
+    render();
+}
+
+function addItem() {
+    let value = document.getElementById("newItem").value;
+    if (value.trim() !== "") {
+        masterList.push(value.trim());
+        document.getElementById("newItem").value = "";
+        render();
+    }
+}
+
+function makeGroceryList() {
+    if (!showingMaster) return;
+    let checkboxes = document.querySelectorAll("input[type='checkbox']");
+    checkboxes.forEach((chk, index) => {
+        if (chk.checked) {
+            groceryList.push(masterList[index]);
+        }
+    });
+    render();
+}
+
+function printList() {
+    window.print();
+}
+
+render();
+
+</script>
+
+</body>
+</html>
